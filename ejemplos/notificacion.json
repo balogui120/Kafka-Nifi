@@ -1,0 +1,10 @@
+{
+  "event_id": "c9d8e7f6-a5b4-4c3d-2e1f-667788990011",
+  "event_type": "notificacion",
+  "appointment_id": "CITA-00001",
+  "patient_id": "PAC-4821",
+  "notification_type": "RECORDATORIO",
+  "channel": "sms",
+  "delivery_status": "ENVIADA",
+  "sent_at": "2026-05-14T10:01:15Z"
+}

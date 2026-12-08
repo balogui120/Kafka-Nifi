@@ -1,0 +1,10 @@
+{
+  "event_id": "b1a2c3d4-e5f6-4a7b-8c9d-001122334455",
+  "event_type": "cambio_estado",
+  "appointment_id": "CITA-00001",
+  "previous_status": "PENDIENTE",
+  "new_status": "CONFIRMADA",
+  "reason": "",
+  "changed_by": "sistema",
+  "changed_at": "2026-05-14T10:01:10Z"
+}

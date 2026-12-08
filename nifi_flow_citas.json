@@ -1,0 +1,1929 @@
+{
+  "flowContents": {
+    "identifier": "root-group",
+    "instanceIdentifier": "73b959e5-0d57-4ccc-873a-b62417630143",
+    "name": "MediCitas - Kafka a MinIO",
+    "comments": "Flujo que consume eventos de citas medicas desde Kafka, los enriquece y los almacena en MinIO (S3). Las notificaciones fallidas se enrutan a carpeta de alertas.",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "45288318-8a64-46ae-aa66-b94ca5228344",
+        "instanceIdentifier": "6010ef16-0183-4464-abf1-5daa2e819228",
+        "name": "PutFile - Errores",
+        "comments": "",
+        "position": {
+          "x": 1200.0,
+          "y": 520.0
+        },
+        "type": "org.apache.nifi.processors.standard.PutFile",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Directory": "/opt/nifi/nifi-current/errores",
+          "Conflict Resolution Strategy": "replace",
+          "Create Missing Directories": "true"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success",
+          "failure"
+        ],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "b34d5f4b-5d0f-48bc-8caa-7472865bae09",
+        "instanceIdentifier": "88891856-7415-4291-b2cf-8f6698ccf23e",
+        "name": "ConsumeKafka - citas-creadas",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.kafka.processors.ConsumeKafka",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-kafka-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Kafka Connection Service": "9ab6a5bc-3595-4b25-95a2-b6314e765694",
+          "Topics": "citas-creadas",
+          "Group ID": "nifi-citas-creadas",
+          "Offset Reset": "earliest",
+          "Max Uncommitted Time": "100 millis",
+          "Commit Offsets": "true",
+          "Auto Offset Reset": "earliest",
+          "Key Format": "byte-array",
+          "Value Format": "byte-array",
+          "Header Encoding": "UTF-8",
+          "Max Poll Records": "10000"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "1 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "0ac8ef65-d19c-49f6-91bc-1e2c715393eb",
+        "instanceIdentifier": "521e70d1-890e-41bf-8e12-1a0b5d940c27",
+        "name": "UpdateRecord - citas",
+        "comments": "",
+        "position": {
+          "x": 320.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.standard.UpdateRecord",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Record Reader": "6d7c5052-1063-4899-a983-d3029ff3c4a1",
+          "Record Writer": "c7196a6d-9364-44b2-bd8f-a77819da01c0",
+          "Replacement Value Strategy": "literal-value",
+          "/ingested_at": "${now():format('yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\'', 'UTC')}",
+          "/source_topic": "citas-creadas"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "638762cc-fbbe-45a8-b12a-ccbc4cfb3717",
+        "instanceIdentifier": "72b3cb77-8eeb-4255-b64f-8d003919b97c",
+        "name": "EvaluateJsonPath - citas",
+        "comments": "",
+        "position": {
+          "x": 640.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Destination": "flowfile-attribute",
+          "Return Type": "auto-detect",
+          "Null Value Representation": "empty string",
+          "Path Not Found Behavior": "warn",
+          "appointment_id": "$.appointment_id",
+          "event_type": "$.event_type",
+          "delivery_status": "$.delivery_status"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "06981d90-22ec-443d-8b9d-6191b9ade73a",
+        "instanceIdentifier": "58109b54-f38a-44af-988f-d88cddb3fd10",
+        "name": "UpdateAttribute - ruta S3 citas",
+        "comments": "",
+        "position": {
+          "x": 960.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-update-attribute-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "s3.folder": "${event_type}",
+          "s3.filename": "${appointment_id}_${kafka.offset:default(${now():toNumber()})}.json"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "e3fc701a-6611-42fe-a3b8-6b2b1aaa996b",
+        "instanceIdentifier": "6c2a9650-a9c1-49c7-9c68-032db4d79e41",
+        "name": "PutS3Object - citas",
+        "comments": "",
+        "position": {
+          "x": 1280.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.aws.s3.PutS3Object",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-aws-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Object Key": "${s3.folder}/${now():format('yyyy/MM/dd')}/${s3.filename}",
+          "Bucket": "medicitas-raw",
+          "AWS Credentials Provider service": "4fce7452-e6fd-446b-a2d8-876d2668a4e6",
+          "Region": "us-east-1",
+          "Endpoint Override URL": "http://minio:9000",
+          "Signer Override": "Default Signature",
+          "Use Path Style Access": "true",
+          "Content Type": "application/json",
+          "Communications Timeout": "30 secs"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "b51416e8-5fb4-480b-b07e-af8ab644465b",
+        "instanceIdentifier": "a61733a5-cf8e-435c-807b-8e6c5fd8c326",
+        "name": "ConsumeKafka - citas-estado",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 260.0
+        },
+        "type": "org.apache.nifi.kafka.processors.ConsumeKafka",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-kafka-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Kafka Connection Service": "9ab6a5bc-3595-4b25-95a2-b6314e765694",
+          "Topics": "citas-estado",
+          "Group ID": "nifi-citas-estado",
+          "Offset Reset": "earliest",
+          "Max Uncommitted Time": "100 millis",
+          "Commit Offsets": "true",
+          "Auto Offset Reset": "earliest",
+          "Key Format": "byte-array",
+          "Value Format": "byte-array",
+          "Header Encoding": "UTF-8",
+          "Max Poll Records": "10000"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "1 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "cf04d209-526d-4c20-9686-1814f8069eae",
+        "instanceIdentifier": "106367c6-e955-4f35-8753-fcf62b341a07",
+        "name": "UpdateRecord - estados",
+        "comments": "",
+        "position": {
+          "x": 320.0,
+          "y": 260.0
+        },
+        "type": "org.apache.nifi.processors.standard.UpdateRecord",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Record Reader": "6d7c5052-1063-4899-a983-d3029ff3c4a1",
+          "Record Writer": "c7196a6d-9364-44b2-bd8f-a77819da01c0",
+          "Replacement Value Strategy": "literal-value",
+          "/ingested_at": "${now():format('yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\'', 'UTC')}",
+          "/source_topic": "citas-estado"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "6eb4b6e4-f920-4684-ad40-4bb6101f66bf",
+        "instanceIdentifier": "8771a8ac-ec4c-438b-87f2-e2d6608fcd26",
+        "name": "EvaluateJsonPath - estados",
+        "comments": "",
+        "position": {
+          "x": 640.0,
+          "y": 260.0
+        },
+        "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Destination": "flowfile-attribute",
+          "Return Type": "auto-detect",
+          "Null Value Representation": "empty string",
+          "Path Not Found Behavior": "warn",
+          "appointment_id": "$.appointment_id",
+          "event_type": "$.event_type",
+          "delivery_status": "$.delivery_status"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "083f4d38-4a57-4f90-9e69-2bf86ba02bcf",
+        "instanceIdentifier": "c72603df-8533-41dd-8fe0-3a1f8f0682d4",
+        "name": "UpdateAttribute - ruta S3 estados",
+        "comments": "",
+        "position": {
+          "x": 960.0,
+          "y": 260.0
+        },
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-update-attribute-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "s3.folder": "${event_type}",
+          "s3.filename": "${appointment_id}_${kafka.offset:default(${now():toNumber()})}.json"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "46171bb1-afd1-4323-909d-63f90ebbd560",
+        "instanceIdentifier": "adbc990d-f731-4051-b99e-1feec8a8e553",
+        "name": "PutS3Object - estados",
+        "comments": "",
+        "position": {
+          "x": 1280.0,
+          "y": 260.0
+        },
+        "type": "org.apache.nifi.processors.aws.s3.PutS3Object",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-aws-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Object Key": "${s3.folder}/${now():format('yyyy/MM/dd')}/${s3.filename}",
+          "Bucket": "medicitas-raw",
+          "AWS Credentials Provider service": "4fce7452-e6fd-446b-a2d8-876d2668a4e6",
+          "Region": "us-east-1",
+          "Endpoint Override URL": "http://minio:9000",
+          "Signer Override": "Default Signature",
+          "Use Path Style Access": "true",
+          "Content Type": "application/json",
+          "Communications Timeout": "30 secs"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "7d6e65a7-62d0-4e83-9ae5-cb9c717d804d",
+        "instanceIdentifier": "a889b263-8a72-4da9-9a41-66de110901f6",
+        "name": "ConsumeKafka - citas-notificaciones",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 560.0
+        },
+        "type": "org.apache.nifi.kafka.processors.ConsumeKafka",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-kafka-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Kafka Connection Service": "9ab6a5bc-3595-4b25-95a2-b6314e765694",
+          "Topics": "citas-notificaciones",
+          "Group ID": "nifi-citas-notificaciones",
+          "Offset Reset": "earliest",
+          "Max Uncommitted Time": "100 millis",
+          "Commit Offsets": "true",
+          "Auto Offset Reset": "earliest",
+          "Key Format": "byte-array",
+          "Value Format": "byte-array",
+          "Header Encoding": "UTF-8",
+          "Max Poll Records": "10000"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "1 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "f856e92e-f941-457d-b9f6-65e68b2e8ce1",
+        "instanceIdentifier": "88397f5e-9ec6-441c-8572-63a2a869cd52",
+        "name": "UpdateRecord - notificaciones",
+        "comments": "",
+        "position": {
+          "x": 320.0,
+          "y": 560.0
+        },
+        "type": "org.apache.nifi.processors.standard.UpdateRecord",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Record Reader": "6d7c5052-1063-4899-a983-d3029ff3c4a1",
+          "Record Writer": "c7196a6d-9364-44b2-bd8f-a77819da01c0",
+          "Replacement Value Strategy": "literal-value",
+          "/ingested_at": "${now():format('yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\'', 'UTC')}",
+          "/source_topic": "citas-notificaciones"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "e565b24a-cd4e-420d-a655-f15b9fa847b1",
+        "instanceIdentifier": "d2a7c449-472b-4714-a4c9-00ae32c75da6",
+        "name": "EvaluateJsonPath - notificaciones",
+        "comments": "",
+        "position": {
+          "x": 640.0,
+          "y": 560.0
+        },
+        "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Destination": "flowfile-attribute",
+          "Return Type": "auto-detect",
+          "Null Value Representation": "empty string",
+          "Path Not Found Behavior": "warn",
+          "appointment_id": "$.appointment_id",
+          "event_type": "$.event_type",
+          "delivery_status": "$.delivery_status"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "f5c7a61e-3228-4974-baa4-873349d6b532",
+        "instanceIdentifier": "de928308-3090-4c4f-9b53-351098fcd82d",
+        "name": "UpdateAttribute - ruta S3 notificaciones",
+        "comments": "",
+        "position": {
+          "x": 960.0,
+          "y": 560.0
+        },
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-update-attribute-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "s3.folder": "${event_type}",
+          "s3.filename": "${appointment_id}_${kafka.offset:default(${now():toNumber()})}.json"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "fd02cc40-42cd-4cb6-966d-badf5d0f0cb8",
+        "instanceIdentifier": "90345f9e-9890-4ebb-9d2a-9a75790ca603",
+        "name": "RouteOnAttribute - alertas notificaciones",
+        "comments": "",
+        "position": {
+          "x": 1280.0,
+          "y": 560.0
+        },
+        "type": "org.apache.nifi.processors.standard.RouteOnAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Routing Strategy": "Route to Property name",
+          "alerta_fallida": "${delivery_status:equals('FALLIDA')}"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "62c85256-f012-4327-bc32-a58f43096843",
+        "instanceIdentifier": "8b31d678-a158-485d-8a8a-ff5cf8552c41",
+        "name": "PutS3Object - notificaciones OK",
+        "comments": "",
+        "position": {
+          "x": 1600.0,
+          "y": 480.0
+        },
+        "type": "org.apache.nifi.processors.aws.s3.PutS3Object",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-aws-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Object Key": "${s3.folder}/ok/${s3.filename}",
+          "Bucket": "medicitas-raw",
+          "AWS Credentials Provider service": "4fce7452-e6fd-446b-a2d8-876d2668a4e6",
+          "Region": "us-east-1",
+          "Endpoint Override URL": "http://minio:9000",
+          "Custom Signer Class Name": "AWSS3V4SignerType",
+          "custom-signer-class-name": "AWSS3V4SignerType",
+          "Signer Override": "Default Signature",
+          "Use Path Style Access": "true",
+          "Content Type": "application/json",
+          "Communications Timeout": "30 secs"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "dc66f16d-0059-4b91-9f53-e474132421dd",
+        "instanceIdentifier": "9427fe13-5cdb-4bf1-a753-16c1ba48edea",
+        "name": "PutS3Object - notificaciones ALERTA",
+        "comments": "",
+        "position": {
+          "x": 1600.0,
+          "y": 640.0
+        },
+        "type": "org.apache.nifi.processors.aws.s3.PutS3Object",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-aws-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Object Key": "${s3.folder}/alertas/${s3.filename}",
+          "Bucket": "medicitas-raw",
+          "AWS Credentials Provider service": "4fce7452-e6fd-446b-a2d8-876d2668a4e6",
+          "Region": "us-east-1",
+          "Endpoint Override URL": "http://minio:9000",
+          "Signer Override": "Default Signature",
+          "Use Path Style Access": "true",
+          "Content Type": "application/json",
+          "Communications Timeout": "30 secs"
+        },
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "STOPPED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "root-group"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [
+      {
+        "identifier": "a9cab7b0-f409-4040-966e-3aa4d50254ee",
+        "instanceIdentifier": "bc67e7f4-c49e-46d8-9646-31009e52f896",
+        "name": "citas consume->update",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "b34d5f4b-5d0f-48bc-8caa-7472865bae09",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas consume->update"
+        },
+        "destination": {
+          "id": "0ac8ef65-d19c-49f6-91bc-1e2c715393eb",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas consume->update"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "12a99d7d-d4d8-4d1a-9766-0ba7551c4085",
+        "instanceIdentifier": "4a880b62-93f6-41c3-9b84-9e08cf66e7b6",
+        "name": "citas update->eval",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "0ac8ef65-d19c-49f6-91bc-1e2c715393eb",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas update->eval"
+        },
+        "destination": {
+          "id": "638762cc-fbbe-45a8-b12a-ccbc4cfb3717",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas update->eval"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "643ad074-06b9-4604-9e14-6127cb36deae",
+        "instanceIdentifier": "aed01176-05fd-4333-921d-a70e8aeb8a37",
+        "name": "citas update->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "0ac8ef65-d19c-49f6-91bc-1e2c715393eb",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas update->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas update->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "52945d64-6bb8-420a-ad13-a3ced01a0fee",
+        "instanceIdentifier": "055ec5f7-c0be-47df-b0c4-9f2ea9b9b169",
+        "name": "citas eval->attr",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "638762cc-fbbe-45a8-b12a-ccbc4cfb3717",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas eval->attr"
+        },
+        "destination": {
+          "id": "06981d90-22ec-443d-8b9d-6191b9ade73a",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas eval->attr"
+        },
+        "selectedRelationships": [
+          "matched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "8a3f9de8-55ed-42ba-88f4-298f99ee6d71",
+        "instanceIdentifier": "c8f65469-3aa5-406a-8446-08ea59a90933",
+        "name": "citas eval->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "638762cc-fbbe-45a8-b12a-ccbc4cfb3717",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas eval->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas eval->error"
+        },
+        "selectedRelationships": [
+          "failure",
+          "unmatched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "281c3396-b22e-420e-931a-0e7cdfd3d962",
+        "instanceIdentifier": "bdbe2e69-345c-4c8e-8402-d0a131ff1708",
+        "name": "citas attr->s3",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "06981d90-22ec-443d-8b9d-6191b9ade73a",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas attr->s3"
+        },
+        "destination": {
+          "id": "e3fc701a-6611-42fe-a3b8-6b2b1aaa996b",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas attr->s3"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "07e624a7-e6e7-4c6e-a1c1-78732f2f2833",
+        "instanceIdentifier": "33e8981c-4a21-484d-b6bb-a7925191d9c9",
+        "name": "citas s3->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "e3fc701a-6611-42fe-a3b8-6b2b1aaa996b",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas s3->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "citas s3->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "22337756-5768-4bae-88f4-389e2ecfef34",
+        "instanceIdentifier": "94fae91a-c49b-4f90-874f-4c7a06a25afe",
+        "name": "estados consume->update",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "b51416e8-5fb4-480b-b07e-af8ab644465b",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados consume->update"
+        },
+        "destination": {
+          "id": "cf04d209-526d-4c20-9686-1814f8069eae",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados consume->update"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "e748bfe1-09d1-40b4-a34c-3d3be0cbdce6",
+        "instanceIdentifier": "8f1a7278-7978-4168-a549-2241f51b5e3e",
+        "name": "estados update->eval",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "cf04d209-526d-4c20-9686-1814f8069eae",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados update->eval"
+        },
+        "destination": {
+          "id": "6eb4b6e4-f920-4684-ad40-4bb6101f66bf",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados update->eval"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "4e0c0806-f8b1-4590-899c-f29478e4d05f",
+        "instanceIdentifier": "129ee276-97d4-492d-95da-e629929f63b4",
+        "name": "estados update->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "cf04d209-526d-4c20-9686-1814f8069eae",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados update->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados update->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "29a58adb-b01c-4998-95d9-a564adced739",
+        "instanceIdentifier": "1fa43568-0e38-4690-aa2b-a6c3fa5e1461",
+        "name": "estados eval->attr",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "6eb4b6e4-f920-4684-ad40-4bb6101f66bf",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados eval->attr"
+        },
+        "destination": {
+          "id": "083f4d38-4a57-4f90-9e69-2bf86ba02bcf",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados eval->attr"
+        },
+        "selectedRelationships": [
+          "matched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "d3f3b126-71c2-49fa-a05d-a00096857c78",
+        "instanceIdentifier": "8c1424c9-92f9-4ca8-b826-e8e57f92cb83",
+        "name": "estados eval->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "6eb4b6e4-f920-4684-ad40-4bb6101f66bf",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados eval->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados eval->error"
+        },
+        "selectedRelationships": [
+          "failure",
+          "unmatched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "f5e31f25-7c14-45e3-bb4f-4f7eb4f8cbe8",
+        "instanceIdentifier": "a58cdd50-7b9d-464e-a061-e2e54689762b",
+        "name": "estados attr->s3",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "083f4d38-4a57-4f90-9e69-2bf86ba02bcf",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados attr->s3"
+        },
+        "destination": {
+          "id": "46171bb1-afd1-4323-909d-63f90ebbd560",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados attr->s3"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "c1ded32a-dd79-49b6-9550-7fd3b30e6d26",
+        "instanceIdentifier": "48cf7d04-1e92-47bf-8661-61f6e7edd9d4",
+        "name": "estados s3->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "46171bb1-afd1-4323-909d-63f90ebbd560",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados s3->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "estados s3->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "58bd5915-4a1d-4c19-837c-bcc657cbf237",
+        "instanceIdentifier": "fdbaa06d-91d9-4bc3-a744-87d68b892326",
+        "name": "notificaciones consume->update",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "7d6e65a7-62d0-4e83-9ae5-cb9c717d804d",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones consume->update"
+        },
+        "destination": {
+          "id": "f856e92e-f941-457d-b9f6-65e68b2e8ce1",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones consume->update"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "9ecd205d-49f5-46dd-a3de-fcb6700ec0ed",
+        "instanceIdentifier": "78af4cf0-6354-4a51-9b21-805898baff5e",
+        "name": "notificaciones update->eval",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "f856e92e-f941-457d-b9f6-65e68b2e8ce1",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones update->eval"
+        },
+        "destination": {
+          "id": "e565b24a-cd4e-420d-a655-f15b9fa847b1",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones update->eval"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "9a770ca0-5e99-42d4-83a7-36f20895c705",
+        "instanceIdentifier": "4509bfc2-d82f-47ba-aa11-5d674b8904e5",
+        "name": "notificaciones update->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "f856e92e-f941-457d-b9f6-65e68b2e8ce1",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones update->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones update->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "c0b5040a-c42c-453e-8ca2-58a5599fd3eb",
+        "instanceIdentifier": "3d3d2474-669a-41db-adec-97fb1347ab98",
+        "name": "notificaciones eval->attr",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "e565b24a-cd4e-420d-a655-f15b9fa847b1",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones eval->attr"
+        },
+        "destination": {
+          "id": "f5c7a61e-3228-4974-baa4-873349d6b532",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones eval->attr"
+        },
+        "selectedRelationships": [
+          "matched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "c0032a9b-7677-49f2-9196-059afbfd6878",
+        "instanceIdentifier": "f41da66e-4f23-4da7-b7b9-f318375ed51a",
+        "name": "notificaciones eval->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "e565b24a-cd4e-420d-a655-f15b9fa847b1",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones eval->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones eval->error"
+        },
+        "selectedRelationships": [
+          "failure",
+          "unmatched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "f761da2a-3e5e-4637-bddc-e54e2d4ab340",
+        "instanceIdentifier": "06c156fd-28f9-4de2-92ca-b99982055626",
+        "name": "notificaciones attr->route",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "f5c7a61e-3228-4974-baa4-873349d6b532",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones attr->route"
+        },
+        "destination": {
+          "id": "fd02cc40-42cd-4cb6-966d-badf5d0f0cb8",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones attr->route"
+        },
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "a80239aa-03e4-4a9e-af55-1ade276437d5",
+        "instanceIdentifier": "9c6d6f28-3181-4cb8-9da1-348c6358e466",
+        "name": "notificaciones route->ok",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "fd02cc40-42cd-4cb6-966d-badf5d0f0cb8",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones route->ok"
+        },
+        "destination": {
+          "id": "62c85256-f012-4327-bc32-a58f43096843",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones route->ok"
+        },
+        "selectedRelationships": [
+          "unmatched"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "c18dffa9-6d1e-4ee8-8db7-af814ade3c38",
+        "instanceIdentifier": "53285242-1eea-46e2-b0ad-a8a12c873a11",
+        "name": "notificaciones route->alerta",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "fd02cc40-42cd-4cb6-966d-badf5d0f0cb8",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones route->alerta"
+        },
+        "destination": {
+          "id": "dc66f16d-0059-4b91-9f53-e474132421dd",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones route->alerta"
+        },
+        "selectedRelationships": [
+          "alerta_fallida"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "d32d0e7f-5b8f-434d-b907-f5338d8ee66f",
+        "instanceIdentifier": "39a2ce27-36a6-46b2-9669-515b61317390",
+        "name": "notificaciones putok->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "62c85256-f012-4327-bc32-a58f43096843",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones putok->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones putok->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "430048bd-0264-4897-b89e-0c57977fecbf",
+        "instanceIdentifier": "35975c42-1064-4f49-9604-97ccd54ef91a",
+        "name": "notificaciones putalerta->error",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "source": {
+          "id": "dc66f16d-0059-4b91-9f53-e474132421dd",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones putalerta->error"
+        },
+        "destination": {
+          "id": "45288318-8a64-46ae-aa66-b94ca5228344",
+          "type": "PROCESSOR",
+          "groupId": "root-group",
+          "name": "notificaciones putalerta->error"
+        },
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "root-group"
+      }
+    ],
+    "labels": [
+      {
+        "identifier": "ba68dbed-3b9c-4afa-9e64-61c901762fdf",
+        "instanceIdentifier": "96555b21-7b2d-47c9-9c3a-29e46599ecab",
+        "position": {
+          "x": -40.0,
+          "y": -60.0
+        },
+        "label": "Rama 1: citas-creadas -> MinIO",
+        "width": 360.0,
+        "height": 40.0,
+        "style": {
+          "font-size": "16px"
+        },
+        "componentType": "LABEL",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "bd16be53-b06a-473c-a701-75ad4830566b",
+        "instanceIdentifier": "4fec42ed-32cf-46af-a306-2799a220cd68",
+        "position": {
+          "x": -40.0,
+          "y": 200.0
+        },
+        "label": "Rama 2: cambios de estado -> MinIO",
+        "width": 360.0,
+        "height": 40.0,
+        "style": {
+          "font-size": "16px"
+        },
+        "componentType": "LABEL",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "1c65dcab-5da4-4119-883f-eb2ffc88059c",
+        "instanceIdentifier": "bbb47d73-b4c1-46ce-bd64-3c10ce74de98",
+        "position": {
+          "x": -40.0,
+          "y": 500.0
+        },
+        "label": "Rama 3: notificaciones -> MinIO (alerta si FALLIDA)",
+        "width": 460.0,
+        "height": 40.0,
+        "style": {
+          "font-size": "16px"
+        },
+        "componentType": "LABEL",
+        "groupIdentifier": "root-group"
+      }
+    ],
+    "funnels": [],
+    "controllerServices": [
+      {
+        "identifier": "9ab6a5bc-3595-4b25-95a2-b6314e765694",
+        "instanceIdentifier": "686edfe6-f875-49fb-9460-64d6b3cc10d2",
+        "name": "Kafka3ConnectionService - MediCitas",
+        "comments": "Conexion al broker Kafka del docker-compose",
+        "type": "org.apache.nifi.kafka.service.Kafka3ConnectionService",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-kafka-3-service-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "bootstrap.servers": "kafka:19092",
+          "security.protocol": "PLAINTEXT",
+          "sasl.mechanism": "GSSAPI",
+          "ack.wait.time": "5 sec",
+          "max.poll.records": "10000"
+        },
+        "propertyDescriptors": {},
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.kafka.service.api.KafkaConnectionService",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-kafka-service-api-nar",
+              "version": "2.6.0"
+            }
+          }
+        ],
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "4fce7452-e6fd-446b-a2d8-876d2668a4e6",
+        "instanceIdentifier": "7970a713-be5c-4a3f-8abe-47f3bc991d9f",
+        "name": "AWSCredentials - MinIO",
+        "comments": "Credenciales de acceso a MinIO (S3 local)",
+        "type": "org.apache.nifi.processors.aws.credentials.provider.service.AWSCredentialsProviderControllerService",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-aws-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "default-credentials": "false",
+          "Access Key": "admin",
+          "Secret Key": "password123",
+          "Credentials File": null,
+          "profile-name": null,
+          "anonymous-credentials": "false",
+          "Assume Role ARN": null,
+          "Assume Role Session Name": null,
+          "Session Time": "3600",
+          "assume-role-external-id": null,
+          "assume-role-ssl-context-service": null,
+          "custom-signer-class-name": null,
+          "custom-signer-module-location": null
+        },
+        "propertyDescriptors": {},
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.processors.aws.credentials.provider.service.AWSCredentialsProviderService",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-aws-service-api-nar",
+              "version": "2.6.0"
+            }
+          },
+          {
+            "type": "org.apache.nifi.processors.aws.credentials.provider.AwsCredentialsProviderService",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-aws-service-api-nar",
+              "version": "2.6.0"
+            }
+          }
+        ],
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "DISABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "6d7c5052-1063-4899-a983-d3029ff3c4a1",
+        "instanceIdentifier": "276fc2e4-8cee-46c8-aade-3b1d534f43c9",
+        "name": "JsonTreeReader",
+        "comments": "Lector JSON (infiere el esquema automaticamente)",
+        "type": "org.apache.nifi.json.JsonTreeReader",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-record-serialization-services-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "schema-access-strategy": "infer-schema",
+          "Max String Length": "20 MB"
+        },
+        "propertyDescriptors": {},
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.serialization.RecordReaderFactory",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-standard-services-api-nar",
+              "version": "2.6.0"
+            }
+          }
+        ],
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "DISABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "root-group"
+      },
+      {
+        "identifier": "c7196a6d-9364-44b2-bd8f-a77819da01c0",
+        "instanceIdentifier": "d5e5e533-4bfb-4bc7-a76d-8bca005bef3f",
+        "name": "JsonRecordSetWriter",
+        "comments": "Escritor JSON (una linea por registro)",
+        "type": "org.apache.nifi.json.JsonRecordSetWriter",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-record-serialization-services-nar",
+          "version": "2.6.0"
+        },
+        "properties": {
+          "Schema Write Strategy": "no-schema",
+          "schema-access-strategy": "inherit-record-schema",
+          "compression-format": "none",
+          "output-grouping": "output-oneline",
+          "Pretty Print JSON": "false"
+        },
+        "propertyDescriptors": {},
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.serialization.RecordSetWriterFactory",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-standard-services-api-nar",
+              "version": "2.6.0"
+            }
+          }
+        ],
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "DISABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "root-group"
+      }
+    ],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}
