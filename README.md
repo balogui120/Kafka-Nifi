@@ -27,7 +27,7 @@ docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhos
 # 3) Producer
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-python producer_citas.py
+python scripts/producer_citas.py
 ```
 
 - Kafka UI: http://localhost:8080
